@@ -1,0 +1,7 @@
+{
+  "name": "Plantio.ai - Agricultural Data & Farm Intelligence",
+  "description": "Executive farm intelligence platform integrating AgriStack, UFSI protocols, SAR satellite radar soil telemetry, and dialect voice advisories.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
+

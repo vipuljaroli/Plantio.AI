@@ -1,0 +1,279 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  /* Daylight Kisan (Default — Warm Khadi Sandstone, WCAG AAA readable outdoors) */
+  --bg-canvas: #F7F5EE;
+  --bg-surface: #FFFFFF;
+  --bg-surface-muted: #EFECE2;
+  --border-subtle: #CFD9CE;
+  --border-strong: #9EB19D;
+  --text-primary: #101D15;
+  --text-secondary: #2D4436;
+  --sidebar-bg: #0F291E;
+  --sidebar-text: #F2F7F3;
+  --sidebar-muted: #B6CBC0;
+  --sidebar-active: #22A06B;
+  --brand-accent: #14613B;
+  --brand-accent-hover: #0D472A;
+  --terracotta: #B85D14;
+  --terracotta-bg: #FDF1E7;
+  --hydrology: #0D5B8F;
+  --status-optimal: #14532D;
+  --status-optimal-bg: #DCFCE7;
+  --status-optimal-border: #86EFAC;
+  --status-warning: #9A3412;
+  --status-warning-bg: #FFEDD5;
+  --status-warning-border: #FDBA74;
+  --status-critical: #991B1B;
+  --status-critical-bg: #FEE2E2;
+  --status-critical-border: #FCA5A5;
+  --geo-canvas: #0B1A14;
+  --grid-line: #E5EAE4;
+}
+
+.dark {
+  /* Night Operations */
+  --bg-canvas: #0B1410;
+  --bg-surface: #122019;
+  --bg-surface-muted: #182B22;
+  --border-subtle: #263E32;
+  --border-strong: #395949;
+  --text-primary: #EFF6F1;
+  --text-secondary: #B1C8BA;
+  --sidebar-bg: #070E0B;
+  --sidebar-text: #F2F7F3;
+  --sidebar-muted: #93AC9E;
+  --sidebar-active: #22A06B;
+  --brand-accent: #2AA36E;
+  --brand-accent-hover: #21885B;
+  --terracotta: #EA924C;
+  --terracotta-bg: rgba(184, 93, 20, 0.2);
+  --hydrology: #52ADEB;
+  --status-optimal: #6EE7A8;
+  --status-optimal-bg: rgba(34, 160, 107, 0.18);
+  --status-optimal-border: rgba(110, 231, 168, 0.45);
+  --status-warning: #FDBA74;
+  --status-warning-bg: rgba(234, 146, 76, 0.18);
+  --status-warning-border: rgba(253, 186, 116, 0.45);
+  --status-critical: #FCA5A5;
+  --status-critical-bg: rgba(220, 38, 38, 0.2);
+  --status-critical-border: rgba(252, 165, 165, 0.45);
+  --geo-canvas: #07110D;
+  --grid-line: #23382D;
+}
+
+.contrast {
+  /* Ultra Sunlight Contrast */
+  --bg-canvas: #FFFFFF;
+  --bg-surface: #FFFFFF;
+  --bg-surface-muted: #F3F5F2;
+  --border-subtle: #101D15;
+  --border-strong: #000000;
+  --text-primary: #000000;
+  --text-secondary: #14261B;
+  --sidebar-bg: #000000;
+  --sidebar-text: #FFFFFF;
+  --sidebar-muted: #E6EFE9;
+  --sidebar-active: #14613B;
+  --brand-accent: #0D472A;
+  --brand-accent-hover: #082F1B;
+  --terracotta: #8C4107;
+  --terracotta-bg: #FFF1E4;
+  --hydrology: #084066;
+  --status-optimal: #0A4020;
+  --status-optimal-bg: #D5F9E0;
+  --status-optimal-border: #0A4020;
+  --status-warning: #7A2908;
+  --status-warning-bg: #FFE6C7;
+  --status-warning-border: #7A2908;
+  --status-critical: #7B0E0E;
+  --status-critical-bg: #FFD8D8;
+  --status-critical-border: #7B0E0E;
+  --geo-canvas: #050C09;
+  --grid-line: #C5CEC4;
+}
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Inter', 'Noto Sans Devanagari', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', 'Inter', system-ui, sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  .font-devanagari {
+    font-family: 'Noto Sans Devanagari', 'Inter', sans-serif;
+  }
+
+  .font-mono,
+  .metric-value {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.kisan-simple {
+  font-size: 17px;
+}
+
+.kisan-simple .kisan-touch {
+  min-height: 48px;
+}
+
+.contrast .metric-value {
+  font-size: 1.06em;
+  font-weight: 700;
+}
+
+.contrast .app-card {
+  border-width: 2px;
+}
+
+.app-card {
+  background-color: var(--bg-surface);
+  border: 1.5px solid var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.app-surface-muted {
+  background-color: var(--bg-surface-muted);
+  border: 1px solid var(--border-subtle);
+}
+
+.app-btn-primary {
+  background-color: var(--brand-accent);
+  color: #FFFFFF;
+}
+
+.app-btn-primary:hover:not(:disabled) {
+  background-color: var(--brand-accent-hover);
+}
+
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+  vertical-align: middle;
+}
+
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--bg-surface-muted) 25%,
+    var(--border-subtle) 50%,
+    var(--bg-surface-muted) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer {
+    animation: none;
+  }
+}
+
+.low-data *,
+.low-data *::before,
+.low-data *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+
+.low-data .skeleton-shimmer {
+  animation: none !important;
+}
+
+.workspace-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.workspace-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.workspace-scroll::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
+
+@page {
+  margin: 12mm;
+}
+
+@media print {
+  html,
+  body,
+  #root,
+  .app-shell-print {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    display: block !important;
+    background: #FFFFFF !important;
+    color: #000000 !important;
+  }
+
+  aside,
+  header,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .app-card {
+    box-shadow: none !important;
+    border-color: #CBD5CE !important;
+    break-inside: avoid;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tr {
+    break-inside: avoid;
+  }
+}

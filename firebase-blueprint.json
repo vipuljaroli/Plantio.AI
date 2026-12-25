@@ -1,0 +1,259 @@
+{
+  "entities": {
+    "UserPublicProfile": {
+      "title": "UserPublicProfile",
+      "description": "Non-PII public profile attributes for an authenticated Plantio.ai user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 512,
+          "pattern": "^$|^https://.*$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "displayName", "photoURL", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Strictly isolated PII document storing the user's verified email address.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "email", "createdAt", "updatedAt"]
+    },
+    "UserPreferences": {
+      "title": "UserPreferences",
+      "description": "Per-user operational preferences, global units, custom moisture thresholds, theme, and language.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "radarFreq": {
+          "type": "string",
+          "enum": ["1.257 GHz", "3.200 GHz", "5.405 GHz"]
+        },
+        "voiceDialect": {
+          "type": "string",
+          "enum": ["Marwari / Hindi", "Mewari / Hindi", "Gujarati Border", "English Diagnostic"]
+        },
+        "voiceEngineOnline": {
+          "type": "boolean"
+        },
+        "tempUnit": {
+          "type": "string",
+          "enum": ["C", "F"]
+        },
+        "moistureUnit": {
+          "type": "string",
+          "enum": ["vwc", "pct"]
+        },
+        "yieldUnit": {
+          "type": "string",
+          "enum": ["kgHa", "quintalAcre"]
+        },
+        "activeParcelId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["light", "dark", "contrast"]
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "hi", "mew", "mwr"]
+        },
+        "kisanMode": {
+          "type": "string",
+          "enum": ["simple", "expert"]
+        },
+        "loginBriefingMutedDate": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "minOptimal": {
+          "type": "number"
+        },
+        "maxOptimal": {
+          "type": "number"
+        },
+        "criticalWilting": {
+          "type": "number"
+        },
+        "waterloggingLimit": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "radarFreq",
+        "voiceDialect",
+        "voiceEngineOnline",
+        "updatedAt"
+      ]
+    },
+    "AlertAcknowledgment": {
+      "title": "AlertAcknowledgment",
+      "description": "Persisted acknowledgment state for a crop growth anomaly or soil threshold alert.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "alertId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "acknowledged": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "alertId", "acknowledged", "updatedAt"]
+    },
+    "AdvisoryBroadcast": {
+      "title": "AdvisoryBroadcast",
+      "description": "Immutable record of a regional voice advisory broadcast sent by a user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "dialect": {
+          "type": "string",
+          "enum": ["Marwari", "Mewari", "Dhundhari", "Hindi"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "message", "dialect", "createdAt"]
+    },
+    "ActionEvent": {
+      "title": "ActionEvent",
+      "description": "Append-only operational audit record for simulated 15mm drip pulses and dispatched warnings.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "eventType": {
+          "type": "string",
+          "enum": ["drip_pulse", "warning_dispatch", "storm_alert", "advisory_broadcast", "login_briefing_ack"]
+        },
+        "parcelId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 320
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "eventType", "parcelId", "summary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/public/profile": {
+      "schema": { "$ref": "#/entities/UserPublicProfile" },
+      "description": "Non-PII public profile document owned by userId."
+    },
+    "/users/{userId}/private/info": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "PII-isolated private account metadata readable and writable solely by userId."
+    },
+    "/users/{userId}/settings/preferences": {
+      "schema": { "$ref": "#/entities/UserPreferences" },
+      "description": "Global preferences, unit toggles, moisture thresholds, theme, and language owned by userId."
+    },
+    "/users/{userId}/alertAcks/{alertId}": {
+      "schema": { "$ref": "#/entities/AlertAcknowledgment" },
+      "description": "Anomaly and soil alert acknowledgment states owned by userId."
+    },
+    "/users/{userId}/broadcasts/{broadcastId}": {
+      "schema": { "$ref": "#/entities/AdvisoryBroadcast" },
+      "description": "Append-only advisory broadcast history entries owned by userId."
+    },
+    "/users/{userId}/events/{eventId}": {
+      "schema": { "$ref": "#/entities/ActionEvent" },
+      "description": "Append-only operational audit events (drip pulses, storm alerts, warning dispatches) owned by userId."
+    }
+  }
+}

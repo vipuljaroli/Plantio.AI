@@ -1,0 +1,285 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default-deny all unmatched paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------------------------------------------------------
+    // Global Hardened Helpers
+    // ---------------------------------------------------------
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    // ---------------------------------------------------------
+    // Validation Blueprints
+    // ---------------------------------------------------------
+    function isValidUserPublicProfile(data) {
+      return data.keys().hasAll(['ownerId', 'displayName', 'photoURL', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'displayName', 'photoURL', 'createdAt', 'updatedAt'])
+        && data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 120
+        && data.photoURL is string
+        && data.photoURL.size() <= 512
+        && (data.photoURL == '' || data.photoURL.matches('^https://.*'))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivateInfo(data) {
+      return data.keys().hasAll(['ownerId', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'email', 'createdAt', 'updatedAt'])
+        && data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 254
+        && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserPreferences(data) {
+      return data.keys().hasAll(['ownerId', 'radarFreq', 'voiceDialect', 'voiceEngineOnline', 'updatedAt'])
+        && data.keys().hasOnly([
+          'ownerId',
+          'radarFreq',
+          'voiceDialect',
+          'voiceEngineOnline',
+          'tempUnit',
+          'moistureUnit',
+          'yieldUnit',
+          'activeParcelId',
+          'theme',
+          'language',
+          'kisanMode',
+          'loginBriefingMutedDate',
+          'minOptimal',
+          'maxOptimal',
+          'criticalWilting',
+          'waterloggingLimit',
+          'updatedAt'
+        ])
+        && data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.radarFreq is string
+        && data.radarFreq in ['1.257 GHz', '3.200 GHz', '5.405 GHz']
+        && data.voiceDialect is string
+        && data.voiceDialect in ['Marwari / Hindi', 'Mewari / Hindi', 'Gujarati Border', 'English Diagnostic']
+        && data.voiceEngineOnline is bool
+        && (!('tempUnit' in data) || data.tempUnit in ['C', 'F'])
+        && (!('moistureUnit' in data) || data.moistureUnit in ['vwc', 'pct'])
+        && (!('yieldUnit' in data) || data.yieldUnit in ['kgHa', 'quintalAcre'])
+        && (!('activeParcelId' in data) || (data.activeParcelId is string && isValidId(data.activeParcelId)))
+        && (!('theme' in data) || data.theme in ['light', 'dark', 'contrast'])
+        && (!('language' in data) || data.language in ['en', 'hi', 'mew', 'mwr'])
+        && (!('kisanMode' in data) || data.kisanMode in ['simple', 'expert'])
+        && (!('loginBriefingMutedDate' in data) || (data.loginBriefingMutedDate is string && data.loginBriefingMutedDate.size() <= 16))
+        && (!('minOptimal' in data) || (data.minOptimal is number && data.minOptimal >= 0.05 && data.minOptimal <= 0.30))
+        && (!('maxOptimal' in data) || (data.maxOptimal is number && data.maxOptimal >= 0.15 && data.maxOptimal <= 0.40))
+        && (!('criticalWilting' in data) || (data.criticalWilting is number && data.criticalWilting >= 0.04 && data.criticalWilting <= 0.20))
+        && (!('waterloggingLimit' in data) || (data.waterloggingLimit is number && data.waterloggingLimit >= 0.22 && data.waterloggingLimit <= 0.45))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAlertAcknowledgment(data, alertId) {
+      return data.keys().hasAll(['ownerId', 'alertId', 'acknowledged', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'alertId', 'acknowledged', 'updatedAt'])
+        && data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.alertId is string
+        && isValidId(data.alertId)
+        && data.alertId == alertId
+        && data.acknowledged is bool
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdvisoryBroadcast(data) {
+      return data.keys().hasAll(['ownerId', 'message', 'dialect', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'message', 'dialect', 'createdAt'])
+        && data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.message is string
+        && data.message.size() >= 1
+        && data.message.size() <= 500
+        && data.dialect is string
+        && data.dialect in ['Marwari', 'Mewari', 'Dhundhari', 'Hindi']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidActionEvent(data) {
+      return data.keys().hasAll(['ownerId', 'eventType', 'parcelId', 'summary', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'eventType', 'parcelId', 'summary', 'createdAt'])
+        && data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.eventType is string
+        && data.eventType in ['drip_pulse', 'warning_dispatch', 'storm_alert', 'advisory_broadcast', 'login_briefing_ack']
+        && data.parcelId is string
+        && isValidId(data.parcelId)
+        && data.summary is string
+        && data.summary.size() >= 1
+        && data.summary.size() <= 320
+        && data.createdAt is timestamp;
+    }
+
+    // ---------------------------------------------------------
+    // Split User Profile — Non-PII Public Doc
+    // ---------------------------------------------------------
+    match /users/{userId}/public/profile {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list, delete: if false;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserPublicProfile(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserPublicProfile(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'updatedAt']);
+    }
+
+    // ---------------------------------------------------------
+    // Split User Profile — Isolated PII Doc
+    // ---------------------------------------------------------
+    match /users/{userId}/private/info {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list, delete: if false;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserPrivateInfo(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserPrivateInfo(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'updatedAt']);
+    }
+
+    // ---------------------------------------------------------
+    // User Operational Preferences & Thresholds
+    // ---------------------------------------------------------
+    match /users/{userId}/settings/preferences {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list, delete: if false;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserPreferences(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserPreferences(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'radarFreq',
+          'voiceDialect',
+          'voiceEngineOnline',
+          'tempUnit',
+          'moistureUnit',
+          'yieldUnit',
+          'activeParcelId',
+          'theme',
+          'language',
+          'kisanMode',
+          'loginBriefingMutedDate',
+          'minOptimal',
+          'maxOptimal',
+          'criticalWilting',
+          'waterloggingLimit',
+          'updatedAt'
+        ]);
+    }
+
+    // ---------------------------------------------------------
+    // Crop Anomaly & Soil Alert Acknowledgments
+    // ---------------------------------------------------------
+    match /users/{userId}/alertAcks/{alertId} {
+      allow get: if isOwner(userId) && isValidId(userId) && isValidId(alertId);
+      allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidId(alertId)
+        && isValidAlertAcknowledgment(incoming(), alertId)
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidId(alertId)
+        && isValidAlertAcknowledgment(incoming(), alertId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().alertId == existing().alertId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['acknowledged', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(userId) && isValidId(alertId);
+    }
+
+    // ---------------------------------------------------------
+    // Advisory Broadcast History (Append-Only Audit Log)
+    // ---------------------------------------------------------
+    match /users/{userId}/broadcasts/{broadcastId} {
+      allow get: if isOwner(userId) && isValidId(userId) && isValidId(broadcastId);
+      allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidId(broadcastId)
+        && isValidAdvisoryBroadcast(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isOwner(userId) && isValidId(userId) && isValidId(broadcastId);
+    }
+
+    // ---------------------------------------------------------
+    // Operational Action Events (Append-Only Drip/Dispatch Log)
+    // ---------------------------------------------------------
+    match /users/{userId}/events/{eventId} {
+      allow get: if isOwner(userId) && isValidId(userId) && isValidId(eventId);
+      allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidId(eventId)
+        && isValidActionEvent(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isOwner(userId) && isValidId(userId) && isValidId(eventId);
+    }
+  }
+}
